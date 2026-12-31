@@ -1,0 +1,23 @@
+THE LAST ONE BUZZER — VERSIONE ONLINE
+
+Questa versione è predisposta per essere pubblicata su un servizio hosting Node.js (configurazione Render inclusa).
+Dopo la pubblicazione, il PC del conduttore, i telefoni dei concorrenti e OBS possono usare Internet da reti diverse.
+
+PUBBLICAZIONE (serve un account del conduttore/adulto)
+1. Crea un repository GitHub e carica tutti i file di questa cartella.
+2. Vai su https://render.com/ e crea un account.
+3. Scegli New > Blueprint e collega il repository GitHub.
+4. Render legge render.yaml e crea il servizio web. Attendi che il deploy termini.
+5. Copia l'indirizzo pubblico assegnato, ad esempio https://nome-servizio.onrender.com.
+6. Apri quell'indirizzo: il QR del pannello conduttore userà automaticamente il dominio pubblico.
+7. I concorrenti possono scansionare il QR da qualsiasi rete con Internet.
+8. In OBS aggiungi una Browser Source con:
+   https://TUO-INDIRIZZO.onrender.com/?view=display
+   Imposta 1920 x 1080.
+
+IMPORTANTE
+- Non è ancora pubblicata: per avere un indirizzo pubblico bisogna completare la procedura di hosting.
+- Il servizio gratuito può andare in sospensione dopo inattività e impiegare un po' a risvegliarsi. Avvialo qualche minuto prima del gioco e fai una prova.
+- Per un evento importante è preferibile un piano hosting sempre attivo.
+- Tutti i dispositivi devono avere accesso a Internet, ma NON devono stare sulla stessa rete Wi-Fi.
+- Non condividere il link di amministrazione con i concorrenti.
