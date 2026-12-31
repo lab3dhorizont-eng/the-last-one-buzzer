@@ -1,19 +1,26 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>THE LAST ONE BUZZER • Regia</title><link rel="stylesheet" href="/style.css"></head><body><main id="app">
-<header><div class="eyebrow">SPECIALE CAPODANNO 2027</div><h1>THE LAST <span>ONE</span></h1><div class="sub">BUZZER SYSTEM • REGIA OBS</div></header>
-<section id="host" class="panel"><h2>PANNELLO CONDUTTORE</h2><p class="muted">Gestisci il buzzer e scegli cosa mostrare su OBS.</p>
-<div class="joinbox"><div id="qr"></div><div><b>UNISCITI ALLA PARTITA</b><p id="joinurl"></p><small>Scansiona il QR code. I concorrenti possono collegarsi anche da reti diverse.</small></div></div>
-<div class="stats"><div><strong id="count">0</strong><small>CONCORRENTI</small></div><div><strong id="status">IN ATTESA</strong><small>STATO BUZZER</small></div><div><strong id="currentScene">ATTESA</strong><small>GRAFICA OBS</small></div></div>
-<h3>REGIA SCHERMATE OBS</h3><div class="scene-buttons"><button data-scene="waiting">ATTESA</button><button data-scene="challenge">SFIDA</button><button data-scene="buzzer" class="red">BUZZER</button><button data-scene="elimination">ELIMINAZIONE</button><button data-scene="winner" class="gold">VINCITORE</button></div>
-<h3>TESTI DELLA SFIDA</h3><label>Titolo della sfida</label><input id="challengeTitle" maxlength="70" value="PROSSIMA SFIDA"><label>Istruzioni / sottotitolo</label><input id="challengeDescription" maxlength="180" value="Preparati a giocare!"><div class="actions"><button id="showChallenge" class="gold">MOSTRA SFIDA SU OBS</button></div>
-<h3>CONTO ALLA ROVESCIA</h3><div class="timer-controls"><input id="timerSeconds" type="number" min="1" max="600" value="30"><button id="startTimer" class="gold">AVVIA TIMER</button><button id="stopTimer">FERMA TIMER</button></div>
-<div class="actions"><button id="start" class="green">ATTIVA BUZZER</button><button id="reset" class="gold">RESET BUZZER</button><button id="clear">NUOVA PARTITA</button></div>
-<h3>CONCORRENTI COLLEGATI</h3><ol id="players"></ol><div class="winner"><small>PRIMO A PREMERE</small><strong id="hostwinner">—</strong></div><p class="tip">OBS Browser Source: <b id="obsurl"></b></p></section>
-<section id="player" class="panel hidden"><h2>ENTRA IN GARA</h2><label for="name">Il tuo nome</label><input id="name" maxlength="20" placeholder="Scrivi il tuo nome"><button id="join" class="green full">ENTRA</button><p id="joinedmsg" class="muted"></p><button id="buzz" class="buzzer" disabled>BUZZ!</button><p id="playerhint" class="muted center">Aspetta che il conduttore inizi il round.</p></section>
-<section id="display" class="display hidden"><div class="eyebrow">SPECIALE CAPODANNO 2027</div><div class="brand">THE LAST <span>ONE</span></div><div class="sub">BUZZER SYSTEM</div>
-<div id="screenWaiting" class="screen-scene"><div class="display-state">THE LAST ONE</div><div class="display-name">PREPARATI!</div><div class="display-foot">LA SFIDA STA PER INIZIARE</div></div>
-<div id="screenChallenge" class="screen-scene hidden"><div class="scene-kicker">LA PROSSIMA SFIDA</div><div class="scene-title" id="displayChallenge">PROSSIMA SFIDA</div><div class="scene-desc" id="displayDescription">Preparati a giocare!</div></div>
-<div id="screenBuzzer" class="screen-scene hidden"><div class="display-state" id="displayState">BUZZER ATTIVO</div><div class="display-name" id="displayName">PREMI!</div><div class="display-foot">CHI RISPONDE?</div></div>
-<div id="screenElimination" class="screen-scene hidden"><div class="scene-kicker">THE LAST ONE</div><div class="scene-title red-text">ELIMINAZIONE</div><div class="scene-desc">UNA SFIDA, UNA SOLA POSSIBILITÀ</div></div>
-<div id="screenWinner" class="screen-scene hidden"><div class="scene-kicker">IL CAMPIONE DI THE LAST ONE</div><div class="scene-title winner-title">IL VINCITORE!</div><div class="scene-desc">COMPLIMENTI!</div></div>
-<div class="display-timer" id="displayTimer">30</div><div class="display-foot bottom">THE LAST ONE BUZZER • GAME SHOW EDITION</div></section><footer>THE LAST ONE BUZZER · GAME SHOW EDITION</footer></main>
-<script src="/socket.io/socket.io.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="/app.js"></script></body></html>
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE LAST ONE BUZZER</title><link rel="stylesheet" href="/style.css"></head>
+<body><main id="app">
+<header><div class="eyebrow">SPECIALE CAPODANNO 2027</div><h1>THE LAST <span>ONE</span></h1><div class="sub">BUZZER SYSTEM</div></header>
+<section id="host" class="panel">
+  <h2>PANNELLO CONDUTTORE</h2><p class="muted">Fai scansionare il QR code ai concorrenti collegati alla stessa rete Wi-Fi.</p>
+  <div class="joinbox"><div id="qr"></div><div><b>UNISCITI ALLA PARTITA</b><p id="joinurl"></p><small>Apri questo indirizzo dal telefono se non puoi scansionare il QR.</small></div></div>
+  <div class="stats"><div><strong id="count">0</strong><small>CONCORRENTI</small></div><div><strong id="status">IN ATTESA</strong><small>STATO BUZZER</small></div></div>
+  <div class="actions"><button id="start" class="green">INIZIA ROUND</button><button id="reset" class="gold">RESET</button><button id="clear" class="dark">NUOVA PARTITA</button></div>
+  <h3>CONCORRENTI COLLEGATI</h3><ol id="players" class="players"></ol>
+  <div class="winner" id="hostwinner"><small>PRIMO A PREMERE</small><strong>—</strong></div>
+  <p class="tip">OBS Studio: aggiungi una Browser Source con l'indirizzo <b id="obsurl"></b></p>
+</section>
+<section id="player" class="panel hidden">
+  <h2>ENTRA IN GARA</h2><label for="name">Il tuo nome</label><input id="name" maxlength="20" placeholder="Scrivi il tuo nome">
+  <button id="join" class="green full">ENTRA</button><p id="joinedmsg" class="muted"></p>
+  <button id="buzz" class="buzzer" disabled>BUZZ!</button><p class="muted center" id="playerhint">Aspetta che il conduttore inizi il round.</p>
+</section>
+<section id="display" class="display hidden">
+  <div class="eyebrow">THE LAST ONE • BUZZER</div><div class="display-state" id="displaystate">IN ATTESA DEL ROUND</div>
+  <div class="display-name" id="displayname">—</div><div class="display-foot">CHI RISPONDE?</div>
+</section>
+<footer>THE LAST ONE BUZZER · GAME SHOW EDITION</footer></main>
+<script src="/socket.io/socket.io.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="/app.js"></script>
+</body></html>
