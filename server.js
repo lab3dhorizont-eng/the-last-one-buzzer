@@ -1,21 +1,59 @@
-const express=require("express"),http=require("http"),path=require("path");
-const {Server}=require("socket.io"); const app=express(),server=http.createServer(app),io=new Server(server);
-app.use(express.static(path.join(__dirname,"public")));
-let players=[],first=null,active=false,nextId=1,scene="waiting";
-let challenge={title:"PROSSIMA SFIDA",description:"Preparati a giocare!"},secondsLeft=30,timerEndsAt=null,timerInterval=null;
-const snapshot=()=>({players,first,active,scene,challenge,secondsLeft,timerEndsAt});
-const state=()=>io.emit("state",snapshot());
-function stopTimer(){if(timerInterval)clearInterval(timerInterval);timerInterval=null;timerEndsAt=null;}
-function startTimer(n){stopTimer();secondsLeft=Math.max(1,Math.min(600,Number(n)||30));timerEndsAt=Date.now()+secondsLeft*1000;timerInterval=setInterval(()=>{secondsLeft=Math.max(0,Math.ceil((timerEndsAt-Date.now())/1000));if(!secondsLeft)stopTimer();state();},250);state();}
-io.on("connection",s=>{
- s.emit("state",snapshot());
- s.on("join",raw=>{let name=String(raw||"").trim().slice(0,20);if(!name)return;let p=players.find(x=>x.socketId===s.id);if(!p){p={id:nextId++,name,socketId:s.id};players.push(p);}else p.name=name;s.data.playerId=p.id;state();s.emit("joined",{id:p.id,name:p.name});});
- s.on("buzz",()=>{let p=players.find(x=>x.socketId===s.id);if(!p||!active||first)return;first={id:p.id,name:p.name,at:Date.now()};scene="buzzer";state();});
- s.on("host:start",()=>{active=true;first=null;scene="buzzer";state();});
- s.on("host:reset",()=>{first=null;active=false;scene="waiting";stopTimer();state();});
- s.on("host:clear",()=>{players=[];first=null;active=false;scene="waiting";stopTimer();state();});
- s.on("host:scene",v=>{if(!["waiting","challenge","buzzer","elimination","winner"].includes(v))return;scene=v;if(v!=="buzzer")active=false;state();});
- s.on("host:challenge",d=>{challenge={title:String(d?.title||"PROSSIMA SFIDA").slice(0,70),description:String(d?.description||"").slice(0,180)};scene="challenge";active=false;state();});
- s.on("host:timer",startTimer);s.on("host:timer:stop",()=>{stopTimer();secondsLeft=0;state();});
+const express = require("express");
+const http = require("http");
+const { Server } = require("socket.io");
+const os = require("os");
+const path = require("path");
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
+app.use(express.static(path.join(__dirname, "public")));
+
+let players = [];
+let first = null;
+let active = false;
+let nextId = 1;
+
+function state() {
+  io.emit("state", { players, first, active });
+}
+io.on("connection", socket => {
+  socket.emit("state", { players, first, active });
+  socket.on("join", rawName => {
+    const name = String(rawName || "").trim().slice(0, 20);
+    if (!name) return;
+    let p = players.find(x => x.socketId === socket.id);
+    if (!p) {
+      p = { id: nextId++, name, socketId: socket.id, joinedAt: Date.now() };
+      players.push(p);
+    } else p.name = name;
+    socket.data.playerId = p.id;
+    state();
+    socket.emit("joined", { id: p.id, name: p.name });
+  });
+  socket.on("buzz", () => {
+    const p = players.find(x => x.socketId === socket.id);
+    if (!p || !active || first) return;
+    first = { id: p.id, name: p.name, at: Date.now() };
+    state();
+  });
+  socket.on("host:start", () => { active = true; first = null; state(); });
+  socket.on("host:reset", () => { first = null; active = false; state(); });
+  socket.on("host:clear", () => { players = []; first = null; active = false; state(); });
+  socket.on("disconnect", () => {
+    // Keep joined contestants visible during a round; mark is implicit in socket connection.
+  });
 });
-server.listen(process.env.PORT||3000,"0.0.0.0",()=>console.log("THE LAST ONE BUZZER REGIA pronto"));
+
+function lanAddress() {
+  const nets = os.networkInterfaces();
+  for (const list of Object.values(nets)) for (const n of (list || []))
+    if (n.family === "IPv4" && !n.internal) return n.address;
+  return "localhost";
+}
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, "0.0.0.0", () => {
+  console.log("\\nTHE LAST ONE BUZZER pronto!");
+  console.log("Pannello conduttore: http://localhost:" + PORT);
+  console.log("Indirizzo telefoni/OBS: http://" + lanAddress() + ":" + PORT + "\\n");
+});
